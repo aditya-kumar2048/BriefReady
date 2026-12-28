@@ -4,7 +4,13 @@ import { app } from './app.js'
 import { reviewService } from './services/review.js'
 import { maxLength } from './validators/review.js'
 
-vi.hoisted(() => vi.stubEnv('MAX_REQUEST_LENGTH', undefined))
+vi.hoisted(() => {
+  vi.stubEnv('MAX_REQUEST_LENGTH', undefined)
+  vi.stubEnv('GEMINI_API_KEY', undefined)
+  vi.stubEnv('AI_PROVIDER', undefined)
+  vi.stubEnv('GEMINI_MODEL', undefined)
+  vi.stubEnv('AI_TIMEOUT_MS', undefined)
+})
 
 test('defaults to 10000 characters', () => expect(maxLength).toBe(10000))
 

@@ -2,79 +2,95 @@
 
 Clarity before commitment.
 
-Phase 2 validates review requests. Analysis is unavailable until later phases. No AI provider or API key is needed.
+Phase 3 returns unverified extraction candidates. The React page checks API health only.
 
 ## Local setup
 
-Use Node.js 24 and npm. From the repository root in PowerShell run
+Use Node.js 24 and npm. Run `npm.cmd ci` in the repository root. If .env does not exist, copy .env.example to .env. Keep existing values when upgrading. Obtain a key from [Google AI Studio](https://aistudio.google.com/apikey) and enter it only in the root .env. Never use a VITE_ variable for credentials or commit the file.
 
-```powershell
-npm.cmd ci
-npm.cmd run dev
-```
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| PORT | 3001 | Express listener |
+| MAX_REQUEST_LENGTH | 10000 | Positive integer, Unicode code points |
+| AI_PROVIDER | gemini | Only supported adapter |
+| GEMINI_API_KEY | unset | Required for extraction |
+| GEMINI_MODEL | gemini-3.1-flash-lite | Stable Flash-Lite model supporting structured output |
+| AI_TIMEOUT_MS | 30000 | Total generation deadline, integer 100 to 120000 |
 
-Open http://127.0.0.1:5173 and look for **API connected**. Stop both processes with Ctrl+C.
-For separate terminals use `npm.cmd run dev:server` and `npm.cmd run dev:client`.
+Run `npm.cmd run dev` and open http://127.0.0.1:5173. Stop with Ctrl+C. Separate terminals can use `npm.cmd run dev:client` and `npm.cmd run dev:server`. Node loads root .env on server startup. Shell values take precedence. Restart after changes. Vite reserves 5173 and proxies /api to Express.
 
-## Configuration
+## Privacy
 
-Defaults work without a file. To change the API port, copy .env.example to .env in the root, edit PORT and restart both processes. Keep 5173 free for Vite. Shell variables take precedence. Keep secrets out of client code and VITE_ variables, which can be exposed to browsers.
+**Do not paste sensitive or confidential information.** Valid submissions are sent to Google Gemini for processing when configured. The eventual frontend must show this warning before submission. Review Google's [terms](https://ai.google.dev/gemini-api/terms) and applicable account settings first. Provider processing may consume quota or incur charges. The application does not persist or log client text. The API returns original text so treat responses as private too.
 
-## How it works
+## API
 
-- client/src/main.jsx requests GET /api/health and displays the connection state. Reload to retry.
-- client/vite.config.js loads React and Tailwind and forwards local /api requests to Express.
-- server/port.js validates the port. server/index.js starts the listener.
-- server/app.js defines the routes separately so tests can start an isolated server.
+GET /api/health returns HTTP 200 and `{"status":"ok","service":"BriefReady"}`. This checks Express only.
 
-## Review API
-
-Set MAX_REQUEST_LENGTH in the root .env and restart Express to override the default of 10000 Unicode code points. Use a positive safe integer. Whitespace counts toward the limit. The separate 128 KiB JSON body cap includes keys, escapes and whitespace and still applies if the character limit increases.
-
-GET /api/health returns HTTP 200 and {"status":"ok","service":"BriefReady"}. This indicates API availability only.
-
-POST /api/review accepts uncompressed application/json. Use UTF-8 and exactly one field, request, containing a string with at least one non-whitespace character. Validation preserves the decoded string including line endings and surrounding spaces. No client text is stored or logged by the application.
-
-Try this with the dev servers running in another terminal.
-
-```powershell
-curl.exe -i http://127.0.0.1:3001/api/health
-'{"request":"Build a portfolio."}' | curl.exe -i -H "Content-Type: application/json" --data-binary "@-" http://127.0.0.1:3001/api/review
-```
-
-Valid input reaches the service and currently returns HTTP 501.
+POST /api/review accepts uncompressed application/json. Use UTF-8 with exactly one nonblank string field, request. Whitespace counts. The separate 128 KiB JSON limit includes keys and escaping. Example input and illustrative HTTP 200 shape follow.
 
 ```json
-{"status":"error","error":{"code":"REVIEW_NOT_CONFIGURED","message":"The review engine is not configured."}}
+{"request":"No checkout."}
 ```
 
-All application errors use this envelope. Use the code for program logic. Future review success will use status "ok" and a data field. No review success is available yet.
+```json
+{
+  "status":"ok",
+  "data":{
+    "stage":"extraction",
+    "verified":false,
+    "originalRequest":"No checkout.",
+    "candidates":[
+      {"category":"exclusion","statement":"No checkout.","suggestedStatus":"confirmed","evidence":"No checkout.","ambiguityReason":null}
+    ]
+  }
+}
+```
 
-| HTTP | Code | Meaning |
+Candidates contain exactly the five fields shown. Allowed categories are project_type, objective, deliverable, scope, feature, technical_constraint, budget, deadline, content, responsibility, acceptance_criteria and exclusion. Each statement is nonblank. Suggested statuses are model proposals only.
+
+| suggestedStatus | evidence | ambiguityReason |
 | --- | --- | --- |
-| 400 | INVALID_REQUEST | Empty body, wrong shape, extra field or blank text |
-| 400 | INVALID_JSON | Malformed JSON |
-| 404 | NOT_FOUND | Unknown endpoint or method |
-| 413 | REQUEST_TOO_LONG | Text exceeds the configured limit |
-| 413 | BODY_TOO_LARGE | JSON exceeds 128 KiB |
-| 415 | UNSUPPORTED_MEDIA_TYPE | Wrong content type or unsupported encoding |
-| 500 | INTERNAL_ERROR | Unexpected server failure |
-| 501 | REVIEW_NOT_CONFIGURED | Review engine unavailable |
+| confirmed | Exact quote requested | null |
+| unclear | Exact quote requested | Nonblank explanation |
+| missing | null | null |
 
-## Backend flow
+Zod checks shape, nonblank strings and null rules. Up to 50 candidates, 1200 UTF-16 units per text field, 8192 generated tokens and 64 KiB of generated JSON text. Empty arrays are allowed for unrelated input. Schema validation cannot prove source matches, meaning, completeness or resistance to prompt injection. Treat all output as untrusted. Human review remains necessary. Evidence verification, classification and brief generation are pending.
 
-1. server/app.js mounts routes/api.js under /api. Only the review route parses JSON.
-2. validators/review.js checks the exact object shape with Zod and counts characters.
-3. controllers/api.js passes the unchanged string to services/review.js and formats responses.
-4. services/review.js is the future entry point for extraction and evidence checks.
-5. middleware/errors.js handles unmatched routes and errors, excluding stack traces and parser details.
+Errors follow `{"status":"error","error":{"code":"AI_TIMEOUT","message":"Extraction timed out."}}`.
+
+| HTTP | Codes |
+| --- | --- |
+| 400 | INVALID_REQUEST, INVALID_JSON |
+| 404 | NOT_FOUND |
+| 413 | REQUEST_TOO_LONG, BODY_TOO_LARGE |
+| 415 | UNSUPPORTED_MEDIA_TYPE |
+| 422 | AI_BLOCKED |
+| 429 | AI_RATE_LIMIT (quota or rate limit) |
+| 500 | INTERNAL_ERROR |
+| 501 | REVIEW_NOT_CONFIGURED (missing key) |
+| 502 | AI_AUTH, AI_PROVIDER_ERROR, AI_EMPTY, AI_TRUNCATED, AI_TOO_LARGE, AI_INVALID_OUTPUT |
+| 503 | AI_CONFIG_INVALID, AI_MODEL_UNAVAILABLE |
+| 504 | AI_TIMEOUT |
+
+## Architecture
+
+1. server/index.js starts app.js. routes/api.js applies body limits and validators/review.js checks input.
+2. controllers/api.js calls services/review.js, which retains the decoded original string and marks results unverified.
+3. services/extraction.js selects the adapter and enforces a deadline. Adapters implement generate({ input, instruction, schema, signal }) returning JSON text.
+4. ai/gemini.js uses the official @google/genai SDK with ai/prompt.js as a separate system instruction. No tools are enabled. Only upstream 502 or 503 may retry once after 250 ms within the deadline. Cancellation cannot guarantee remote processing stops.
+5. ai/schema.js supplies the structured output schema and independently parses and validates responses. middleware/errors.js returns public errors without parser content or stack traces.
 
 ## Verification
 
-- `npm.cmd test` runs the health and review suites on temporary ports using default review limits.
-- `npm.cmd run build` compiles the frontend into client/dist. Deployment and production API routing are pending.
-- With both servers running, open http://127.0.0.1:3001/api/health and http://127.0.0.1:5173/api/health. Both should return `{"status":"ok","service":"BriefReady"}` with default settings.
+Run `npm.cmd test` for offline Vitest HTTP tests. Gemini responses are mocked or credentials removed. Run `npm.cmd run build` to compile client/dist. Deployment is pending.
+
+With dev servers running, check both health URLs at http://127.0.0.1:3001/api/health and http://127.0.0.1:5173/api/health. The following optional PowerShell request uses real quota when configured.
+
+```powershell
+'{"request":"Build a bakery homepage. No checkout."}' | curl.exe -i -H "Content-Type: application/json" --data-binary "@-" http://127.0.0.1:3001/api/review
+```
 
 ## Credits
 
-Aditya Kumar, Team Solve Together. OpenAI Codex assisted with scaffolding, backend architecture, validation, tests and documentation. Dependencies are listed in package.json. No external AI service is called by the app.
+Aditya Kumar, Team Solve Together. OpenAI Codex assisted with architecture, implementation, prompt design, tests and documentation. Google Gemini provides model inference via the official SDK. Dependencies are listed in package.json.
