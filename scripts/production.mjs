@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict'
+import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { chromium } from 'playwright-core'
 import { liveCases } from '../audit/scenarios.js'
@@ -59,7 +59,7 @@ try {
     const data = body.data
     assert.equal(data.originalRequest, request)
     assert.equal(data.stage, 'review')
-    await page.locator('.results').waitFor()
+    await page.locator('.stage-review').waitFor()
     const tasks = data.checklist.map(r => r.text).join(' ')
     const checks = {
       app: data.confirmed.some(r => /android/i.test(r.evidence)),
@@ -68,14 +68,16 @@ try {
       safeTasks: !/reminder|\bads\b/i.test(tasks),
     }
     console.log('Android classifications', checks)
-    await click('Checklist')
-    await click('Add item')
+    await page.locator('.stage-nav').getByRole('button', { name: /Brief/ }).click()
+    await page.locator('.stage-brief').waitFor()
+    const checkCard = page.locator('#checklist-panel')
+    await checkCard.getByRole('button', { name: 'Add item' }).click()
     const value = 'Check the release notes'
-    await page.locator('.draft-row textarea').last().fill(value)
-    await click('Done')
+    await checkCard.locator('.editor-row textarea').last().fill(value)
+    await checkCard.getByRole('button', { name: 'Done', exact: true }).click()
     await page.context().grantPermissions(['clipboard-write', 'clipboard-read'], { origin })
-    await click('Copy checklist')
-    await page.getByText('Copied', { exact: true }).waitFor()
+    await checkCard.getByRole('button', { name: 'Copy checklist' }).click()
+    await checkCard.getByText('Copied', { exact: true }).waitFor()
     assert(await page.evaluate(v => navigator.clipboard.readText().then(t => t.includes(v)), value))
     console.log('Editing and native clipboard passed')
     assert(Object.values(checks).every(Boolean), 'Inspect the Android classification failures')
