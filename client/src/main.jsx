@@ -1,6 +1,7 @@
 ﻿import { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { CircleHelp, X, Layers, AlertCircle } from 'lucide-react'
+import { createDraft, changed } from './draft'
 import { analyse } from './api'
 import RequestInput from './RequestInput'
 import ReviewWorkspace from './ReviewWorkspace'
@@ -33,6 +34,9 @@ function Header() {
 function App() {
   const [text, setText] = useState('')
   const [result, setResult] = useState(null)
+  const [original, setOriginal] = useState(null)
+  const [draft, setDraft] = useState(null)
+  const dirty = draft && Object.keys(draft).some(key => changed(draft[key], original[key]))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const locked = useRef(false)
@@ -40,11 +44,15 @@ function App() {
 
   async function submit() {
     if (locked.current) return
+    if (dirty && !window.confirm('A successful analysis will replace your edited draft. Continue?')) return
     locked.current = true
     setBusy(true)
     setError('')
     try {
       const data = await analyse(text)
+      const baseline = createDraft(data)
+      setOriginal(baseline)
+      setDraft(structuredClone(baseline))
       setResult(data)
       requestAnimationFrame(() => review.current?.focus())
     } catch (err) {
@@ -70,7 +78,7 @@ function App() {
         <div ref={review} tabIndex={-1} aria-label="Review results" role="region" className="min-w-0">
           <div role="status" className="sr-only">{busy ? 'Analysing request' : result ? 'Review available' : ''}</div>
           {!busy && result && (stale || error) && <p role="status" className="warning"><AlertCircle/>Showing the previous analysis. {stale && 'Analyse again to review your changes.'}</p>}
-          <ReviewWorkspace key={busy ? 'loading' : 'ready'} data={result} busy={busy}/>
+          <ReviewWorkspace key={busy ? 'loading' : 'ready'} data={result} {...{ busy, draft, original, dirty, setDraft }}/>
         </div>
       </div>
     </main>

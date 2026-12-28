@@ -1,6 +1,10 @@
 ﻿import { useState } from 'react'
 import { ListFilter, MessagesSquare, FileText, ListChecks, CircleCheck, CircleHelp, CircleMinus, LoaderCircle } from 'lucide-react'
 
+import CopyAction from './CopyAction'
+import OutputEditor from './OutputEditor'
+import { formatReview } from './draft'
+
 const views = [
   ['Requirements', ListFilter, 'Your review will appear here', 'Analyse a client request to see what’s confirmed, unclear or missing.'],
   ['Questions', MessagesSquare, 'Client questions', 'Analyse a request to see clarification questions grouped by priority.'],
@@ -40,32 +44,9 @@ function Requirements({ data }) {
   </>
 }
 
-function Questions({ items }) {
-  if (!items.length) return <p>No clarification questions were generated.</p>
-  return ['high', 'medium', 'low'].map(level => {
-    const group = items.filter(q => q.priority === level)
-    return group.length > 0 && <section key={level} className="group">
-      <h3 className={level}>{readable(level)} priority</h3>
-      <ol className="list-decimal pl-5">{group.map(q => <li key={q.text}>{q.text}</li>)}</ol>
-    </section>
-  })
-}
-
-const sections = { overview: 'Project overview', scope: 'Confirmed scope', features: 'Features',
-  constraints: 'Constraints', exclusions: 'Explicit exclusions', deadlines: 'Deadlines',
-  responsibilities: 'Responsibilities', acceptanceCriteria: 'Acceptance criteria', unresolved: 'Unresolved decisions' }
-
-function Draft({ brief }) {
-  const keys = Object.keys(sections).filter(k => brief[k]?.length)
-  return keys.length ? keys.map(k => <section key={k} className="group">
-    <h3>{sections[k]}</h3>
-    <ul className="list-disc pl-5">{brief[k].map(item => <li key={item.requirementId}>
-      {item.category && readable(item.category) + ' — '}{item.text}</li>)}</ul>
-  </section>) : <p>No supported details for a draft yet.</p>
-}
-
-export default function ReviewWorkspace({ data, busy }) {
+export default function ReviewWorkspace({ data, busy, draft, original, dirty, setDraft }) {
   const [view, setView] = useState(0)
+  const kind = [null, 'questions', 'brief', 'checklist'][view]
   return <section className="panel output" aria-busy={busy}>
     <div className="views" role="group" aria-label="Review sections">
       {views.map(([label, Icon], i) => <button key={label} disabled={busy} aria-pressed={view === i}
@@ -80,11 +61,12 @@ export default function ReviewWorkspace({ data, busy }) {
         return <span key={key} className={key}><Icon/>{name}</span>
       })}</div>}
     </div> : <div className="results">
-      {view === 0 && <Requirements data={data}/>}
-      {view === 1 && <Questions items={data.clarificationQuestions}/>}
-      {view === 2 && <Draft brief={data.brief}/>}
-      {view === 3 && (data.checklist.length ? <ul className="list-disc pl-6">{data.checklist.map(item =>
-        <li key={item.requirementId}>{item.text}</li>)}</ul> : <p>No confirmed deliverables yet.</p>)}
+      <div className="tools review-tools">
+        <span className={dirty ? 'edited' : 'meta'}>{dirty ? 'Draft modified' : 'Generated review'}</span>
+        <CopyAction label="Copy complete review" format={() => formatReview(data, draft, original)}/>
+      </div>
+      {kind ? <OutputEditor key={kind} kind={kind} rows={draft[kind]} original={original[kind]}
+        update={rows => setDraft(current => ({ ...current, [kind]: rows }))}/> : <Requirements data={data}/>}
     </div>}
   </section>
 }

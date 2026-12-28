@@ -1,8 +1,8 @@
-# BriefReady
+﻿# BriefReady
 
 Clarity before commitment.
 
-Phase 5 provides a responsive React workspace. Paste a client request or choose an example, remove confidential details and select Analyse request. Filter the requirements, review questions, and inspect the read-only brief and checklist. Results remain in memory until reload. Changing the input preserves the previous review with a warning.
+Phase 6 provides a responsive React workspace. Paste a client request or choose an example, remove confidential details and select Analyse request. Filter requirements and edit the brief, questions and checklist. Edit updates the in-memory draft as you type. Done returns to viewing. Restore resets only the current section. Changes never rewrite source evidence or imply approval. Copy a section or the complete review before leaving. If clipboard access fails, use the selected text in the manual-copy dialog. Results remain in memory until reload. Changing the input preserves the previous review with a warning.
 
 ## Local setup
 
@@ -95,7 +95,7 @@ With dev servers running, check both health URLs at http://127.0.0.1:3001/api/he
 
 Stop other dev servers before these checks. With Microsoft Edge installed, run from the repository root using the default input limit.
 
-- `node scripts/browser.mjs` runs offline UI checks with Playwright Core. Only this test script intercepts review requests. It writes desktop and mobile empty-state screenshots.
+- `node scripts/browser.mjs` runs offline UI checks with Playwright Core. Only this test script intercepts review requests. It writes empty-state and editing screenshots and simulates successful and blocked clipboard access without changing the system clipboard. See [desktop editing](screenshots/editing-desktop.png) and [mobile editing](screenshots/editing-mobile.png).
 - `node --env-file=.env scripts/browser.mjs --live` starts the API, submits the synthetic bakery example once through the browser and saves the result at both sizes. This consumes Gemini quota. A provider failure fails the check.
 - See [desktop](screenshots/review-desktop.png) and [mobile](screenshots/review-mobile.png) captures. The mobile check uses a narrow Edge viewport.
 

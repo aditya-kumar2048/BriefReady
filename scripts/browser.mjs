@@ -1,4 +1,5 @@
-﻿import { chromium } from 'playwright-core'
+﻿import { checkEditing } from './editing.mjs'
+import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -22,7 +23,7 @@ try {
   const errors = []
   page.on('pageerror', e => errors.push(e.name))
   const click = name => page.getByRole('button', { name, exact: true }).click()
-  const box = page.locator('textarea')
+  const box = page.locator('#request')
   const checkWidth = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   const shot = async name => {
     await page.evaluate(() => document.fonts.ready)
@@ -114,6 +115,8 @@ try {
       await page.reload()
       await page.locator('.empty').waitFor()
       await shot('mobile')
+      await checkEditing(page, { click, shot, checkWidth, count: () => calls,
+        fail: enabled => { mode = enabled ? 'error' : 'success' } })
       await checkWidth()
     }
     assert.deepEqual(errors, [])
