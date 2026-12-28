@@ -2,7 +2,7 @@
 
 Clarity before commitment.
 
-Phase 4 produces a source-grounded draft for human review. The React page checks API health only.
+Phase 5 provides a responsive React workspace. Paste a client request or choose an example, remove confidential details and select Analyse request. Filter the requirements, review questions, and inspect the read-only brief and checklist. Results remain in memory until reload. Changing the input preserves the previous review with a warning.
 
 ## Local setup
 
@@ -21,7 +21,7 @@ Run `npm.cmd run dev` and open http://127.0.0.1:5173. Stop with Ctrl+C. Separate
 
 ## Privacy
 
-**Do not paste sensitive or confidential information.** Valid submissions are sent to Google Gemini for processing when configured. The eventual frontend must show this warning before submission. Review Google's [terms](https://ai.google.dev/gemini-api/terms) and applicable account settings first. Provider processing may consume quota or incur charges. The application does not persist or log client text. The API returns original text so treat responses as private too.
+**Do not paste sensitive or confidential information.** Valid submissions are sent to Google Gemini for processing when configured. The request form warns users before submission. Review Google's [terms](https://ai.google.dev/gemini-api/terms) and applicable account settings first. Provider processing may consume quota or incur charges. The application does not persist or log client text. The API returns original text so treat responses as private too.
 
 ## API
 
@@ -91,6 +91,16 @@ With dev servers running, check both health URLs at http://127.0.0.1:3001/api/he
 '{"request":"Build a bakery homepage. No checkout."}' | curl.exe -i -H "Content-Type: application/json" --data-binary "@-" http://127.0.0.1:3001/api/review
 ```
 
+## Browser verification
+
+Stop other dev servers before these checks. With Microsoft Edge installed, run from the repository root using the default input limit.
+
+- `node scripts/browser.mjs` runs offline UI checks with Playwright Core. Only this test script intercepts review requests. It writes desktop and mobile empty-state screenshots.
+- `node --env-file=.env scripts/browser.mjs --live` starts the API, submits the synthetic bakery example once through the browser and saves the result at both sizes. This consumes Gemini quota. A provider failure fails the check.
+- See [desktop](screenshots/review-desktop.png) and [mobile](screenshots/review-mobile.png) captures. The mobile check uses a narrow Edge viewport.
+
 ## Credits
+
+The workspace bundles Inter via Fontsource and uses Lucide React icons. Codex assisted with frontend implementation, SVG illustration and browser tests.
 
 Aditya Kumar, Team Solve Together. OpenAI Codex assisted with architecture, implementation, prompt design, tests and documentation. Google Gemini provides model inference via the official SDK. Dependencies are listed in package.json.

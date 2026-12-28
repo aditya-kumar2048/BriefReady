@@ -8,6 +8,7 @@ if (existsSync('.env')) loadEnvFile('.env')
 const { port } = await import('../server/port.js')
 
 export default defineConfig({
+  define: { __REQUEST_LIMIT__: Number(process.env.MAX_REQUEST_LENGTH ?? 10000) },
   plugins: [react(), tailwindcss()],
   server: {
     host: '127.0.0.1',

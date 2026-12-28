@@ -1,36 +1,80 @@
-import { useEffect, useState } from 'react'
+﻿import { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { CircleHelp, X, Layers, AlertCircle } from 'lucide-react'
+import { analyse } from './api'
+import RequestInput from './RequestInput'
+import ReviewWorkspace from './ReviewWorkspace'
+import '@fontsource-variable/inter'
 import './style.css'
 
-function App() {
-  const [status, setStatus] = useState('Checking API connection...')
-
-  useEffect(() => {
-    async function checkHealth() {
-      try {
-        const response = await fetch('/api/health', { signal: AbortSignal.timeout(5000) })
-        if (!response.ok) throw new Error('Health check failed')
-        const data = await response.json()
-        if (data.status !== 'ok' || data.service !== 'BriefReady') {
-          throw new Error('Unexpected health response')
-        }
-        setStatus('API connected')
-      } catch {
-        setStatus('API unavailable. Check the server and reload.')
-      }
-    }
-    checkHealth()
-  }, [])
-
-  return (
-    <main className="grid min-h-screen place-items-center bg-slate-50 p-6 text-slate-950">
-      <section className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-3xl font-bold tracking-tight">BriefReady</h1>
-        <p className="mt-2 text-slate-600">Clarity before commitment.</p>
-        <p role="status" className="mt-6 border-t border-slate-200 pt-4 font-mono text-sm">{status}</p>
-      </section>
-    </main>
-  )
+function Header() {
+  const help = useRef(null)
+  return <header>
+    <div className="wrap flex items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <span className="brand"><Layers size={23}/></span>
+        <strong className="wordmark">BriefReady</strong>
+        <span className="tag hidden sm:block">Clarity before commitment.</span>
+      </div>
+      <button className="link" onClick={() => help.current.showModal()}><CircleHelp/>How it works</button>
+    </div>
+    <dialog ref={help} aria-labelledby="help">
+      <button className="link float-right" aria-label="Close" onClick={() => help.current.close()}><X/></button>
+      <h2 id="help">How it works</h2>
+      <ol className="list-decimal pl-5 mt-5 space-y-4">
+        <li>Paste a client message or choose a synthetic example. Remove confidential details before sending it to Google Gemini.</li>
+        <li>Analyse the request. BriefReady checks suggested requirements against exact source quotes and flags uncertain or missing decisions.</li>
+        <li>Review the evidence and questions with your client before using the draft brief and checklist. A matching quote can still be misinterpreted.</li>
+      </ol>
+    </dialog>
+  </header>
 }
 
-createRoot(document.getElementById('root')).render(<App />)
+function App() {
+  const [text, setText] = useState('')
+  const [result, setResult] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const locked = useRef(false)
+  const review = useRef(null)
+
+  async function submit() {
+    if (locked.current) return
+    locked.current = true
+    setBusy(true)
+    setError('')
+    try {
+      const data = await analyse(text)
+      setResult(data)
+      requestAnimationFrame(() => review.current?.focus())
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      locked.current = false
+      setBusy(false)
+    }
+  }
+
+  const stale = result && result.originalRequest !== text
+  return <>
+    <Header/>
+    <main className="wrap">
+      <h1>Review workspace</h1>
+      <p className="intro">Turn a client message into clear requirements and a draft project brief.</p>
+      <div className="workspace">
+        <div className="min-w-0 space-y-4">
+          <RequestInput {...{ text, busy, error, submit }} update={value => { setText(value); setError('') }}/>
+          {result && <section className="panel original"><h2>Original request</h2>
+            <p className="verbatim">{result.originalRequest}</p></section>}
+        </div>
+        <div ref={review} tabIndex={-1} aria-label="Review results" role="region" className="min-w-0">
+          <div role="status" className="sr-only">{busy ? 'Analysing request' : result ? 'Review available' : ''}</div>
+          {!busy && result && (stale || error) && <p role="status" className="warning"><AlertCircle/>Showing the previous analysis. {stale && 'Analyse again to review your changes.'}</p>}
+          <ReviewWorkspace key={busy ? 'loading' : 'ready'} data={result} busy={busy}/>
+        </div>
+      </div>
+    </main>
+  </>
+}
+
+createRoot(document.getElementById('root')).render(<App/>)
