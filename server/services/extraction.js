@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises'
 import { geminiProvider } from '../ai/gemini.js'
 import { instruction } from '../ai/prompt.js'
 import { responseSchema, parseExtraction } from '../ai/schema.js'
@@ -27,10 +28,25 @@ export async function extract(input) {
     }, timeout)
   })
   try {
-    const generation = provider.generate({
-      input, instruction, schema: responseSchema, signal: controller.signal,
-    })
-    return parseExtraction(await Promise.race([generation, deadline]))
+    const signal = controller.signal
+    const run = async system => {
+      signal.throwIfAborted()
+      const raw = await provider.generate({ input, instruction: system, schema: responseSchema, signal })
+      return parseExtraction(raw)
+    }
+    // A transient failure and a format failure share a single retry and deadline.
+    try {
+      return await Promise.race([run(instruction), deadline])
+    } catch (error) {
+      if (!error.retry || signal.aborted) throw error
+      let system = instruction
+      if (error.retry === 'transient') {
+        await Promise.race([delay(250, undefined, { signal }), deadline])
+      } else {
+        system += '\nGenerate a fresh JSON object. Check each status, quotation and null field before returning it.'
+      }
+      return await Promise.race([run(system), deadline])
+    }
   } finally {
     clearTimeout(timer)
   }

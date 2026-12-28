@@ -1,9 +1,14 @@
-import express from 'express'
-import { api } from './routes/api.js'
+﻿import express from 'express'
+import { createApi } from './routes/api.js'
 import { notFound, handleError } from './middleware/errors.js'
 
-export const app = express()
-app.disable('x-powered-by')
-app.use('/api', api)
-app.use(notFound)
-app.use(handleError)
+export function createApp() {
+  const app = express()
+  app.disable('x-powered-by')
+  app.use('/api', createApi())
+  app.use(notFound)
+  app.use(handleError)
+  return app
+}
+
+export const app = createApp()

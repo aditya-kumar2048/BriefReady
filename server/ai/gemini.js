@@ -1,4 +1,3 @@
-import { setTimeout as delay } from 'node:timers/promises'
 import { GoogleGenAI } from '@google/genai'
 import { ApiError } from '../middleware/errors.js'
 
@@ -34,15 +33,11 @@ export function geminiProvider(apiKey, model) {
         },
       }
       try {
-        try {
-          result = await client.models.generateContent(params)
-        } catch (error) {
-          if (![502, 503].includes(error.status)) throw error
-          await delay(250, undefined, { signal })
-          result = await client.models.generateContent(params)
-        }
+        result = await client.models.generateContent(params)
       } catch (error) {
-        throw providerError(error)
+        const failure = providerError(error)
+        if ([502, 503].includes(error?.status)) failure.retry = 'transient'
+        throw failure
       }
       const answer = result?.candidates?.[0]
       if (result?.promptFeedback?.blockReason ||

@@ -2,7 +2,9 @@
 
 Clarity before commitment.
 
-Phase 6 provides a responsive React workspace. Paste a client request or choose an example, remove confidential details and select Analyse request. Filter requirements and edit the brief, questions and checklist. Edit updates the in-memory draft as you type. Done returns to viewing. Restore resets only the current section. Changes never rewrite source evidence or imply approval. Copy a section or the complete review before leaving. If clipboard access fails, use the selected text in the manual-copy dialog. Results remain in memory until reload. Changing the input preserves the previous review with a warning.
+[Phase 7 audit, test evidence and deployment preflight](QUALITY-AUDIT.md)
+
+BriefReady provides a responsive React workspace. Paste a client request or choose an example, remove confidential details and select Analyse request. Filter requirements and edit the brief, questions and checklist. Edit updates the in-memory draft as you type. Done returns to viewing. Restore resets only the current section. Changes never rewrite source evidence or imply approval. Copy a section or the complete review before leaving. If clipboard access fails, use the selected text in the manual-copy dialog. Results remain in memory until reload. Changing the input preserves the previous review with a warning.
 
 ## Local setup
 
@@ -66,7 +68,7 @@ Errors follow `{"status":"error","error":{"code":"AI_TIMEOUT","message":"Extract
 | 413 | REQUEST_TOO_LONG, BODY_TOO_LARGE |
 | 415 | UNSUPPORTED_MEDIA_TYPE |
 | 422 | AI_BLOCKED |
-| 429 | AI_RATE_LIMIT (quota or rate limit) |
+| 429 | REVIEW_BUSY (local capacity), AI_RATE_LIMIT (quota or rate limit) |
 | 500 | INTERNAL_ERROR |
 | 501 | REVIEW_NOT_CONFIGURED (missing key) |
 | 502 | AI_AUTH, AI_PROVIDER_ERROR, AI_EMPTY, AI_TRUNCATED, AI_TOO_LARGE, AI_INVALID_OUTPUT |
@@ -78,7 +80,7 @@ Errors follow `{"status":"error","error":{"code":"AI_TIMEOUT","message":"Extract
 1. server/index.js starts app.js. routes/api.js applies body limits and validators/review.js checks input.
 2. controllers/api.js calls services/review.js, which retains the decoded original string and runs the review pipeline.
 3. services/extraction.js selects the adapter and enforces a deadline. Adapters implement generate({ input, instruction, schema, signal }) returning JSON text.
-4. ai/gemini.js uses the official @google/genai SDK with ai/prompt.js as a separate system instruction. No tools are enabled. Only upstream 502 or 503 may retry once after 250 ms within the deadline. Cancellation cannot guarantee remote processing stops.
+4. ai/gemini.js uses the official @google/genai SDK with ai/prompt.js as a separate system instruction. No tools are enabled. services/extraction.js shares one retry across transient upstream 502/503 errors (250 ms delay) and malformed JSON or schema-invalid output (fresh generation). At most two calls share the original deadline. Both outputs must independently pass validation to be usable. No invalid content is sent back to the model. Cancellation cannot guarantee remote processing stops.
 5. ai/schema.js supplies the structured output schema and independently parses and validates responses. middleware/errors.js returns public errors without parser content or stack traces.
 
 ## Verification

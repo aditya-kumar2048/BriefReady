@@ -19,10 +19,10 @@ export function missingDecisions(source, rows, candidates) {
   const supported = rows.filter(row => row.match === 'exact')
   if (!supported.length && !/\b(build|develop|design|create|website|app|logo|project)\b/i.test(source)) return []
   const known = new Set(supported.map(row => row.category))
-  const digital = /\b(site|website|web|homepage|pages?|app|platform|store|software|dashboard)\b/i.test(source)
+  const digital = /\b(site|website|web|homepage|webpage|app|platform|store|software|dashboard)\b/i.test(source)
   const needed = new Set(['scope', 'deadline', 'acceptance_criteria'])
   if (digital || /\b(function|functionality|features?)\b/i.test(source)) needed.add('feature')
-  if (/\b(website|homepage|pages?|copy|photos?|content|text|images?|blog)\b/i.test(source)) needed.add('content')
+  if (/\b(website|homepage|webpage|copy|photos?|content|text|images?|blog)\b/i.test(source)) needed.add('content')
   if (digital || /\b(cost|budget|price|paid|fee|funded|hire)\b/i.test(source)) needed.add('budget')
   if (/\b(team|handoff|client|approval|responsible|supply|provide|hosting|deploy)\b/i.test(source)) needed.add('responsibility')
   for (const c of candidates) {

@@ -1,7 +1,15 @@
 ﻿export function draft(confirmed, unresolved, questions) {
   const section = (...categories) => confirmed.filter(row => categories.includes(row.category))
     .map(row => ({ requirementId: row.id, text: row.evidence }))
-  const checklist = section('scope', 'deliverable', 'feature').map(item => ({ ...item, done: false }))
+  // A provider can label an explicit work order as project type. Preserve
+  // its source link and wording, but never turn a bare project label into a task.
+  const tasks = new Map()
+  for (const { category, evidence, id } of confirmed) {
+    const order = category === 'project_type' && /^(build|create|design|deliver|develop|print)\s+/i.test(evidence)
+    if (!order && !['scope', 'deliverable', 'feature'].includes(category)) continue
+    if (!tasks.has(evidence)) tasks.set(evidence, { requirementId: id, text: evidence, done: false })
+  }
+  const checklist = [...tasks.values()]
   return {
     checklist,
     brief: {
