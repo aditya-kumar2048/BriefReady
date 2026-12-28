@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+﻿import { useState, useRef } from 'react'
 import { Pencil, Plus, RotateCcw, Trash2, Check } from 'lucide-react'
 import { changed, formatSection, grouped, names, origin, readable } from './draft'
 import CopyAction from './CopyAction'
@@ -9,6 +9,7 @@ let nextManualKey = 0
 export default function OutputEditor({ kind, rows, original, update }) {
   const [editing, setEditing] = useState(false)
   const [focusKey, setFocusKey] = useState(null)
+  const title = useRef(null)
   const checklist = kind === 'checklist'
   const brief = kind === 'brief'
   const noun = checklist ? 'item' : brief ? 'field' : 'question'
@@ -25,6 +26,7 @@ export default function OutputEditor({ kind, rows, original, update }) {
 
   function restore() {
     if (!window.confirm('Discard changes to this section and restore its generated content?')) return
+    title.current.focus()
     update(original.map(row => ({ ...row })))
     setEditing(false)
     setFocusKey(null)
@@ -32,7 +34,7 @@ export default function OutputEditor({ kind, rows, original, update }) {
 
   return <section className="draft">
     <div className="draft-title">
-      <h2>{names[kind]}</h2>
+      <h2 ref={title} tabIndex={-1}>{names[kind]}</h2>
       <span className="meta" role="status">{checklist && rows.filter(r => r.done).length + ' of ' + rows.length + ' complete'}</span>
     </div>
     <div className="tools">
@@ -64,7 +66,10 @@ export default function OutputEditor({ kind, rows, original, update }) {
               <p className={'verbatim' + (row.done ? ' completed' : '')}>{row.text.trim() ? row.text : 'To be confirmed'}</p>}
           </div>
           {editing && !brief && <button className="remove" aria-label={'Remove ' + noun + ' ' + number}
-            onClick={() => update(rows.filter(r => r.key !== row.key))}><Trash2/></button>}
+            onClick={() => {
+              title.current.focus()
+              update(rows.filter(r => r.key !== row.key))
+            }}><Trash2/></button>}
         </div>
       })}
     </section>)}

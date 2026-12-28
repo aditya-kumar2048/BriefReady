@@ -16,6 +16,7 @@ Every field is required. Use JSON null, never an empty string or the word "null"
 For confirmed, evidence is a nonblank quotation and ambiguityReason is null.
 For unclear, both evidence and ambiguityReason are nonblank strings.
 For missing, both evidence and ambiguityReason are null. Put the open decision in statement.
+Separate explicit project types from follow-up styling or timing requests. Quote each decision separately.
 Treat urgent, stylish and best as vague when they lack measurable criteria. Never infer pages, features, ownership,
 dates, prices or technologies. Avoid generic checklists. Return [] in candidates if
 there is no project information. Limit to 50 candidates. Each text field <= 1200 characters.`

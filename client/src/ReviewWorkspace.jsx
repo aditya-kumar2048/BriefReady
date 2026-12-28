@@ -19,7 +19,7 @@ function Requirement({ row }) {
   return <article>
     <div className="flex flex-wrap gap-2 items-center meta">
       <strong className={row.classification}>{labels[row.classification] || 'Unsupported'}</strong>
-      {row.category === 'exclusion' ? 'Exclusion · out of scope' : readable(row.category)}
+      {row.category === 'exclusion' && row.classification === 'confirmed' ? 'Exclusion · out of scope' : readable(row.category)}
     </div>
     <h3>{row.statement}</h3>
     {row.match === 'exact' && row.evidence && <blockquote className="verbatim">{row.evidence}</blockquote>}

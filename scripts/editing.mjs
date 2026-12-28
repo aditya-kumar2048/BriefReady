@@ -19,6 +19,7 @@ export async function checkEditing(page, { click, shot, checkWidth, count, fail 
   const restore = async () => {
     approve()
     await click('Restore')
+    assert(await page.locator('.draft-title h2').evaluate(node => node === document.activeElement))
     assert.equal(await page.locator('.edit-note').count(), 0)
   }
   await click('Bakery website')
@@ -51,6 +52,7 @@ export async function checkEditing(page, { click, shot, checkWidth, count, fail 
   await click('Add question')
   await fields.last().fill('Remove me')
   await page.locator('.remove').last().click()
+  assert(await page.locator('.draft-title h2').evaluate(node => node === document.activeElement))
   await click('Done')
   await click('Copy questions')
   assert.match(await text(), /Who signs off/)
@@ -65,6 +67,7 @@ export async function checkEditing(page, { click, shot, checkWidth, count, fail 
   await click('Add item')
   await fields.last().fill('Remove me')
   await page.locator('.remove').last().click()
+  assert(await page.locator('.draft-title h2').evaluate(node => node === document.activeElement))
   await click('Done')
   await page.getByText('1 of 2 complete').waitFor()
   await page.getByText('Manual', { exact: true }).waitFor()

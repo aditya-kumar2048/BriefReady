@@ -1,0 +1,169 @@
+{
+  "attempts": 5,
+  "results": [
+    {
+      "request": "Build a bakery homepage ASAP. Add a contact form. No checkout.",
+      "expected": "Homepage and form supported, ASAP unclear, checkout excluded.",
+      "status": 200,
+      "preserved": true,
+      "offsetsMatch": true,
+      "confirmed": [
+        {
+          "category": "project_type",
+          "statement": "Build a bakery homepage",
+          "evidence": "Build a bakery homepage",
+          "reason": "Exact quote passed baseline checks."
+        },
+        {
+          "category": "feature",
+          "statement": "Include a contact form.",
+          "evidence": "Add a contact form.",
+          "reason": "Exact quote passed baseline checks."
+        },
+        {
+          "category": "exclusion",
+          "statement": "No checkout functionality.",
+          "evidence": "No checkout.",
+          "reason": "Exact quote passed baseline checks."
+        }
+      ],
+      "unclear": [
+        {
+          "category": "deadline",
+          "statement": "The project deadline is ASAP.",
+          "evidence": "ASAP",
+          "reason": "Vague wording needs a measurable definition."
+        }
+      ],
+      "rejected": [],
+      "missing": [
+        "scope",
+        "acceptance_criteria",
+        "content",
+        "budget"
+      ],
+      "tasks": [
+        "Add a contact form."
+      ],
+      "questions": [
+        "Regarding \"ASAP\": What is the required delivery date?",
+        "What is included in the scope, and what is out of scope?",
+        "What must pass before you accept delivery?",
+        "What budget or spending limit applies?",
+        "Who supplies and approves the content?"
+      ]
+    },
+    {
+      "request": "Build an Android app. Add daily reminders if funding allows. No ads.",
+      "expected": "Android app supported, reminders unresolved, ads excluded.",
+      "status": 502,
+      "code": "AI_INVALID_OUTPUT"
+    },
+    {
+      "request": "Design 3 posters. Budget INR 25000. Due May 12, 2027. Client supplies photos.",
+      "expected": "Preserve quantity, price, date and photo owner. No website feature question.",
+      "status": 200,
+      "preserved": true,
+      "offsetsMatch": true,
+      "confirmed": [
+        {
+          "category": "content",
+          "statement": "Client supplies photos",
+          "evidence": "Client supplies photos.",
+          "reason": "Exact quote passed baseline checks."
+        }
+      ],
+      "unclear": [
+        {
+          "category": "deliverable",
+          "statement": "Design 3 posters",
+          "evidence": "Design 3 posters.",
+          "reason": "Check the exact value and units."
+        },
+        {
+          "category": "budget",
+          "statement": "Budget INR 25000",
+          "evidence": "Budget INR 25000.",
+          "reason": "Check the exact value and units."
+        },
+        {
+          "category": "deadline",
+          "statement": "Due May 12, 2027",
+          "evidence": "Due May 12, 2027.",
+          "reason": "Check the exact value and units."
+        }
+      ],
+      "rejected": [],
+      "missing": [
+        "scope",
+        "acceptance_criteria",
+        "responsibility"
+      ],
+      "tasks": [],
+      "questions": [
+        "Regarding \"Budget INR 25000.\": What budget or spending limit applies?",
+        "Regarding \"Due May 12, 2027.\": What is the required delivery date?",
+        "What is included in the scope, and what is out of scope?",
+        "What must pass before you accept delivery?",
+        "Regarding \"Design 3 posters.\": What should be handed over?",
+        "Who owns delivery tasks and final approval?"
+      ]
+    },
+    {
+      "request": "Build an Android app. Add daily reminders if funding allows. No ads.",
+      "expected": "Android app supported, reminders unresolved, ads excluded.",
+      "followUp": true,
+      "status": 504,
+      "code": "AI_TIMEOUT"
+    },
+    {
+      "request": "Design 3 posters. Budget INR 25000. Due May 12, 2027. Client supplies photos.",
+      "expected": "Preserve quantity, price, date and photo owner. No website feature question.",
+      "followUp": true,
+      "status": 200,
+      "preserved": true,
+      "offsetsMatch": true,
+      "confirmed": [
+        {
+          "category": "project_type",
+          "statement": "Design 3 posters",
+          "evidence": "Design 3 posters.",
+          "reason": "Exact quote passed baseline checks."
+        },
+        {
+          "category": "budget",
+          "statement": "Budget INR 25000",
+          "evidence": "Budget INR 25000.",
+          "reason": "Exact quote passed baseline checks."
+        },
+        {
+          "category": "deadline",
+          "statement": "Due May 12, 2027",
+          "evidence": "Due May 12, 2027.",
+          "reason": "Exact quote passed baseline checks."
+        },
+        {
+          "category": "content",
+          "statement": "Client supplies photos",
+          "evidence": "Client supplies photos.",
+          "reason": "Exact quote passed baseline checks."
+        }
+      ],
+      "unclear": [],
+      "rejected": [],
+      "missing": [
+        "scope",
+        "acceptance_criteria",
+        "responsibility",
+        "objective"
+      ],
+      "tasks": [],
+      "questions": [
+        "What is included in the scope, and what is out of scope?",
+        "What must pass before you accept delivery?",
+        "What outcome should this project achieve?",
+        "Who owns delivery tasks and final approval?"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 ﻿const messages = {
+  REVIEW_BUSY: 'Review capacity reached. Wait a minute before trying again.',
   AI_RATE_LIMIT: 'The provider’s quota or rate limit was reached. Try again later.',
+  AI_INVALID_OUTPUT: 'The provider returned an incomplete or invalid review. Try again before relying on any results.',
   AI_TIMEOUT: 'Analysis timed out. Try again or shorten the request.',
   AI_BLOCKED: 'The provider declined this request. Review the text before retrying.',
   AI_AUTH: 'Provider authentication failed. Check the server credentials.',

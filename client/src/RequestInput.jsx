@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, LoaderCircle, ShieldCheck, Trash2, Store, Smartphone, PenTool, MessageSquareText } from 'lucide-react'
 
 const examples = [
@@ -12,6 +12,8 @@ const format = n => n.toLocaleString('en-US')
 export default function RequestInput({ text, update, busy, submit, error }) {
   const [attempted, setAttempted] = useState(false)
   const input = useRef(null)
+  const action = useRef(null)
+  useEffect(() => { if (error) action.current.focus() }, [error])
   const count = Array.from(text).length
   const issue = count > limit ? 'Shorten the request to ' + format(limit) + ' characters.' :
     !text.trim() && (attempted || text) ? 'Enter a client request first.' : ''
@@ -45,7 +47,7 @@ export default function RequestInput({ text, update, busy, submit, error }) {
         disabled={busy} onClick={() => populate(value)}><Icon/>{name}</button>)}
     </div>
     <p id="privacy"><ShieldCheck/>Requests are sent to Google Gemini for analysis. Remove sensitive or confidential information first.</p>
-    <button className="primary" disabled={busy}>{busy ? <><LoaderCircle className="motion-safe:animate-spin"/>Analysing…</> :
+    <button ref={action} className="primary" disabled={busy}>{busy ? <><LoaderCircle className="motion-safe:animate-spin"/>Analysing…</> :
       <>{error ? 'Retry analysis' : 'Analyse request'}<ArrowRight/></>}</button>
   </form>
 }

@@ -7,7 +7,7 @@ export function idFor(...parts) {
 
 const negative = /\b(no|none|neither|prohibit(?:ed)?|forbidden|never|not|without|exclude[ds]?|excluding|avoid|omit|forbid|cannot|out of scope)\b|n['\u2019]t\b/i
 const optional = /\b(possible|later|eventually|desirable|suggested|proposed|can|maybe|perhaps|might|could|may|optional|ideally|prefer\w*|nice[ -]to[ -]have|if|unless|provided|depending|subject to|possibly|consider|would|either|or|tbd|tentative|pending)\b|\?/i
-const vague = /\b(modern|simple|asap|quickly|soon|fast|easy|user[ -]friendly|affordable|roughly|around|flexible|as soon as possible)\b/i
+const vague = /\b(modern|simple|urgent|stylish|best|asap|quickly|soon|fast|easy|user[ -]friendly|affordable|roughly|around|flexible|as soon as possible)\b/i
 const restriction = /\b(only|solely|exclusively|exclusive|all|every|exactly|entire|unlimited|must|mandatory|always)\b/i
 const words = s => s.toLowerCase().match(/[\p{L}\p{N}]+|[\p{Sc}%+#]/gu) ?? []
 const filler = /^(a|an|the|is|be|to|project|requires|required|include|includes|functionality|provide|build|add|create|need|we|i|want|please)$/
@@ -23,6 +23,17 @@ function uncertain(text) {
 // The quote itself still has to match exactly. Ignore only a final sentence stop
 // when comparing a statement with its quote, never decimal points or units.
 const valueText = text => text.trim().replace(/[.]$/, '')
+
+// A separate style question can follow a definite request without punctuation.
+// Only isolate a complete initial website request with a short style-only suffix.
+// Conditions, other scope, negation and repeated ambiguous contexts stay intact.
+function projectContext(category, before, evidence, after) {
+  const explicit = /^(?:i|we) (?:want|need) a website for (?:my|our) [a-z]+$/i
+  const style = /^\s+can (?:you|u) make it (?:some |look )?(?:stylish|modern|simple)(?: and best)?(?: but it(?:s|'s| is) urgent)?\s*\??$/i
+  const full = before + evidence
+  if (category === 'project_type' && explicit.test(full.trim()) && style.test(after)) return full
+  return full + after
+}
 
 function assess(item, contexts) {
   const { category, statement, evidence } = item
@@ -41,7 +52,9 @@ function assess(item, contexts) {
   const quoted = terms(evidence).join(' ')
   const homepage = category === 'project_type' && /\bhomepage$/.test(quoted) &&
     proposed === quoted + ' website'
-  if (!proposed || (proposed !== quoted && !homepage)) {
+  const business = category === 'project_type' && /^website for (?:my|our) ([a-z]+)$/.exec(quoted)
+  const businessSite = business && proposed === business[1] + ' website'
+  if (!proposed || (proposed !== quoted && !homepage && !businessSite)) {
     return 'Statement changes or omits source terms. Check values and commitments.'
   }
   // Numeric formatting and case can change meaning even when tokens agree.
@@ -64,7 +77,7 @@ export function classify(source, candidates) {
     const surrounding = exact && offsets.length <= 20 ? offsets.map(({ start, end }) => {
       const before = source.slice(0, start).split(/[.!?;\n]/).pop()
       const after = /[.!?;\n]\s*$/.test(evidence) ? '' : source.slice(end).match(/^[^.!?;\n]*\??/)[0]
-      return before + evidence + after
+      return projectContext(category, before, evidence, after)
     }) : []
     let issue = 'No exact supporting quotation.'
     const cutNumber = exact && offsets.some(({ start, end }) =>
