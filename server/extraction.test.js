@@ -58,9 +58,16 @@ async function post(status, code) {
 
 test('keeps untrusted input separate and preserves exclusions and conditions', async () => {
   generate.mockResolvedValue(reply(JSON.stringify({ candidates })))
-  expect(await post(200)).toEqual({
-    status: 'ok', data: { stage: 'extraction', verified: false, originalRequest: input, candidates },
+  const { data } = await post(200)
+  expect(data).toMatchObject({
+    stage: 'review', originalRequest: input, checklist: [],
+    processing: { humanApproved: false, extractedCount: 3 },
+    confirmed: [{ category: 'exclusion', evidence: excluded.evidence }],
+    unclear: [{ statement: conditional.statement, evidence: conditional.evidence }],
+    brief: { exclusions: [{ text: excluded.evidence }] },
   })
+  expect(data.missing.some(row => row.category === 'budget')).toBe(true)
+  expect(generate).toHaveBeenCalledTimes(1)
   const { contents, config, model } = generate.mock.calls[0][0]
   expect(model).toBe('gemini-test')
   expect(contents).toEqual([{ role: 'user', parts: [{ text: input }] }])

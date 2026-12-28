@@ -2,7 +2,7 @@
 
 Clarity before commitment.
 
-Phase 3 returns unverified extraction candidates. The React page checks API health only.
+Phase 4 produces a source-grounded draft for human review. The React page checks API health only.
 
 ## Local setup
 
@@ -27,27 +27,27 @@ Run `npm.cmd run dev` and open http://127.0.0.1:5173. Stop with Ctrl+C. Separate
 
 GET /api/health returns HTTP 200 and `{"status":"ok","service":"BriefReady"}`. This checks Express only.
 
-POST /api/review accepts uncompressed application/json. Use UTF-8 with exactly one nonblank string field, request. Whitespace counts. The separate 128 KiB JSON limit includes keys and escaping. Example input and illustrative HTTP 200 shape follow.
+## Phase 4 review contract
 
-```json
-{"request":"No checkout."}
-```
+POST /api/review still accepts exactly one nonblank string in JSON, for example
+`{"request":"Build a bakery homepage ASAP. Add a contact form. No checkout."}`.
+Use uncompressed application/json. Whitespace counts toward the configured character limit. A separate 128 KiB limit applies to the whole body.
 
-```json
-{
-  "status":"ok",
-  "data":{
-    "stage":"extraction",
-    "verified":false,
-    "originalRequest":"No checkout.",
-    "candidates":[
-      {"category":"exclusion","statement":"No checkout.","suggestedStatus":"confirmed","evidence":"No checkout.","ambiguityReason":null}
-    ]
-  }
-}
-```
+See [complete offline example](review-example-offline.json) for the current HTTP 200 response. It uses explicit test suggestions based on the synthetic live observations. The [original Phase 4 live capture](review-example.json) predates a sentence boundary fix. Its false alarm about the contact form is covered by a regression test. Neither file is read by the running service.
 
-Candidates contain exactly the five fields shown. Allowed categories are project_type, objective, deliverable, scope, feature, technical_constraint, budget, deadline, content, responsibility, acceptance_criteria and exclusion. Each statement is nonblank. Suggested statuses are model proposals only.
+The response has status "ok" and data with stage "review", originalRequest, confirmed, unclear, missing, rejected, clarificationQuestions, brief, checklist and processing. No user has approved these results. Use processing.completed only for pipeline completion. No semantic guarantee is made.
+
+- server/review/evidence.js compares literal strings without normalization. Offsets include every occurrence, even overlapping ones. JavaScript source.slice(start, end) returns the exact evidence using zero-based UTF-16 units with an exclusive end. Invalid evidence is suppressed. Rejected statements are untrusted suggestions only.
+- classify.js assigns stable IDs from category, statement and evidence. It checks surrounding qualifiers, restrictions, exclusions, optional and vague language, numerical changes, ordered terms and basic conflicts. Supported exclusions are kept separate. More than 20 matches require review. Identical suggestions collapse conservatively. Exact quotes can still be misinterpreted.
+- Genuine Phase 3.1 regression: in "Build a bakery homepage ASAP. No checkout." the quote "Build a bakery homepage" cannot support "The project consists only of a homepage". Appending a period to that quote also fails literal matching.
+- decisions.js uses category coverage and project keywords to select open questions. Missing means no supported candidate covers the decision. The model may have missed a detail. The same question links all related IDs. Scope, timing, constraints and core functionality default to high priority, design, content and ownership to medium, explicit preferences to low.
+- brief.js copies only confirmed quotations into editable sections. Scope, deliverables and features can enter the unchecked checklist. Unresolved rows carry "To be confirmed" and link to questions by ID. The same questions and checklist are exposed at the top level and inside the brief. No further generation call occurs.
+
+Rules are English-language heuristics. They can miss conflicts, accept misleading fragments or hold correct paraphrases for review. Human approval is required before relying on a draft. Exact quoting alone cannot prove meaning. Treat all fields as untrusted text, including originalRequest, and avoid rendering raw HTML.
+
+### Internal extraction format
+
+The Gemini result is parsed before review. Candidates contain exactly category, statement, suggestedStatus, evidence and ambiguityReason. Allowed categories are project_type, objective, deliverable, scope, feature, technical_constraint, budget, deadline, content, responsibility, acceptance_criteria and exclusion. Each statement is nonblank. Suggested statuses are model proposals only.
 
 | suggestedStatus | evidence | ambiguityReason |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ Candidates contain exactly the five fields shown. Allowed categories are project
 | unclear | Exact quote requested | Nonblank explanation |
 | missing | null | null |
 
-Zod checks shape, nonblank strings and null rules. Up to 50 candidates, 1200 UTF-16 units per text field, 8192 generated tokens and 64 KiB of generated JSON text. Empty arrays are allowed for unrelated input. Schema validation cannot prove source matches, meaning, completeness or resistance to prompt injection. Treat all output as untrusted. Human review remains necessary. Evidence verification, classification and brief generation are pending.
+Zod checks shape, nonblank strings and null rules. Up to 50 candidates, 1200 UTF-16 units per text field, 8192 generated tokens and 64 KiB of generated JSON text. Empty arrays are allowed for unrelated input. Schema validation cannot prove source matches, meaning, completeness or resistance to prompt injection. Treat all output as untrusted. Human review remains necessary. Review is deterministic after extraction.
 
 Errors follow `{"status":"error","error":{"code":"AI_TIMEOUT","message":"Extraction timed out."}}`.
 
@@ -76,7 +76,7 @@ Errors follow `{"status":"error","error":{"code":"AI_TIMEOUT","message":"Extract
 ## Architecture
 
 1. server/index.js starts app.js. routes/api.js applies body limits and validators/review.js checks input.
-2. controllers/api.js calls services/review.js, which retains the decoded original string and marks results unverified.
+2. controllers/api.js calls services/review.js, which retains the decoded original string and runs the review pipeline.
 3. services/extraction.js selects the adapter and enforces a deadline. Adapters implement generate({ input, instruction, schema, signal }) returning JSON text.
 4. ai/gemini.js uses the official @google/genai SDK with ai/prompt.js as a separate system instruction. No tools are enabled. Only upstream 502 or 503 may retry once after 250 ms within the deadline. Cancellation cannot guarantee remote processing stops.
 5. ai/schema.js supplies the structured output schema and independently parses and validates responses. middleware/errors.js returns public errors without parser content or stack traces.

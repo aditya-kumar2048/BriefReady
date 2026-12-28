@@ -1,0 +1,286 @@
+{
+  "status": "ok",
+  "data": {
+    "stage": "review",
+    "originalRequest": "Build a bakery homepage ASAP. Add a contact form. No checkout.",
+    "confirmed": [
+      {
+        "id": "935e7ad69223ec02e9390453",
+        "category": "exclusion",
+        "statement": "No checkout functionality",
+        "classification": "confirmed",
+        "match": "exact",
+        "evidence": "No checkout.",
+        "offsets": [
+          {
+            "start": 50,
+            "end": 62
+          }
+        ],
+        "reason": "Exact quote passed baseline checks.",
+        "humanReview": false
+      }
+    ],
+    "unclear": [
+      {
+        "id": "8a8537cce0d0f1cd540a12bc",
+        "category": "project_type",
+        "statement": "Bakery homepage website",
+        "classification": "unclear",
+        "match": "exact",
+        "evidence": "Build a bakery homepage",
+        "offsets": [
+          {
+            "start": 0,
+            "end": 23
+          }
+        ],
+        "reason": "Statement changes or omits source terms. Check values and commitments.",
+        "humanReview": true
+      },
+      {
+        "id": "c1d69e26d21f6ea6da1465f9",
+        "category": "deadline",
+        "statement": "ASAP",
+        "classification": "unclear",
+        "match": "exact",
+        "evidence": "ASAP",
+        "offsets": [
+          {
+            "start": 24,
+            "end": 28
+          }
+        ],
+        "reason": "Vague wording needs a measurable definition.",
+        "humanReview": true
+      },
+      {
+        "id": "09b42d74e7d10618155d4234",
+        "category": "feature",
+        "statement": "Contact form",
+        "classification": "unclear",
+        "match": "exact",
+        "evidence": "Add a contact form.",
+        "offsets": [
+          {
+            "start": 30,
+            "end": 49
+          }
+        ],
+        "reason": "Check the direction of the exclusion.",
+        "humanReview": true
+      }
+    ],
+    "missing": [
+      {
+        "id": "0b5c6bf1caf8997a68003933",
+        "category": "scope",
+        "statement": "What is included in the scope, and what is out of scope?",
+        "classification": "missing",
+        "match": "absent",
+        "evidence": null,
+        "offsets": [],
+        "humanReview": true,
+        "reason": "No supported candidate resolves this relevant decision."
+      },
+      {
+        "id": "f51b8d6fb2fd77d44c9d3211",
+        "category": "acceptance_criteria",
+        "statement": "What must pass before you accept delivery?",
+        "classification": "missing",
+        "match": "absent",
+        "evidence": null,
+        "offsets": [],
+        "humanReview": true,
+        "reason": "No supported candidate resolves this relevant decision."
+      },
+      {
+        "id": "a9a1b5cd7b52b8960a0316ac",
+        "category": "content",
+        "statement": "Who supplies and approves the content?",
+        "classification": "missing",
+        "match": "absent",
+        "evidence": null,
+        "offsets": [],
+        "humanReview": true,
+        "reason": "No supported candidate resolves this relevant decision."
+      },
+      {
+        "id": "002be09cf313124254bd10a2",
+        "category": "budget",
+        "statement": "What budget or spending limit applies?",
+        "classification": "missing",
+        "match": "absent",
+        "evidence": null,
+        "offsets": [],
+        "humanReview": true,
+        "reason": "No supported candidate resolves this relevant decision."
+      }
+    ],
+    "rejected": [],
+    "clarificationQuestions": [
+      {
+        "priority": "high",
+        "text": "Regarding \"Build a bakery homepage\": What kind of project is this?",
+        "requirementIds": [
+          "8a8537cce0d0f1cd540a12bc"
+        ]
+      },
+      {
+        "priority": "high",
+        "text": "Regarding \"ASAP\": What is the required delivery date?",
+        "requirementIds": [
+          "c1d69e26d21f6ea6da1465f9"
+        ]
+      },
+      {
+        "priority": "high",
+        "text": "Regarding \"Add a contact form.\": Is this required at launch, optional, or excluded?",
+        "requirementIds": [
+          "09b42d74e7d10618155d4234"
+        ]
+      },
+      {
+        "priority": "high",
+        "text": "What is included in the scope, and what is out of scope?",
+        "requirementIds": [
+          "0b5c6bf1caf8997a68003933"
+        ]
+      },
+      {
+        "priority": "high",
+        "text": "What must pass before you accept delivery?",
+        "requirementIds": [
+          "f51b8d6fb2fd77d44c9d3211"
+        ]
+      },
+      {
+        "priority": "high",
+        "text": "What budget or spending limit applies?",
+        "requirementIds": [
+          "002be09cf313124254bd10a2"
+        ]
+      },
+      {
+        "priority": "medium",
+        "text": "Who supplies and approves the content?",
+        "requirementIds": [
+          "a9a1b5cd7b52b8960a0316ac"
+        ]
+      }
+    ],
+    "checklist": [],
+    "brief": {
+      "overview": [],
+      "scope": [],
+      "features": [],
+      "constraints": [],
+      "exclusions": [
+        {
+          "requirementId": "935e7ad69223ec02e9390453",
+          "text": "No checkout."
+        }
+      ],
+      "deadlines": [],
+      "responsibilities": [],
+      "acceptanceCriteria": [],
+      "unresolved": [
+        {
+          "requirementId": "8a8537cce0d0f1cd540a12bc",
+          "category": "project_type",
+          "text": "To be confirmed"
+        },
+        {
+          "requirementId": "c1d69e26d21f6ea6da1465f9",
+          "category": "deadline",
+          "text": "To be confirmed"
+        },
+        {
+          "requirementId": "09b42d74e7d10618155d4234",
+          "category": "feature",
+          "text": "To be confirmed"
+        },
+        {
+          "requirementId": "0b5c6bf1caf8997a68003933",
+          "category": "scope",
+          "text": "To be confirmed"
+        },
+        {
+          "requirementId": "f51b8d6fb2fd77d44c9d3211",
+          "category": "acceptance_criteria",
+          "text": "To be confirmed"
+        },
+        {
+          "requirementId": "a9a1b5cd7b52b8960a0316ac",
+          "category": "content",
+          "text": "To be confirmed"
+        },
+        {
+          "requirementId": "002be09cf313124254bd10a2",
+          "category": "budget",
+          "text": "To be confirmed"
+        }
+      ],
+      "questions": [
+        {
+          "priority": "high",
+          "text": "Regarding \"Build a bakery homepage\": What kind of project is this?",
+          "requirementIds": [
+            "8a8537cce0d0f1cd540a12bc"
+          ]
+        },
+        {
+          "priority": "high",
+          "text": "Regarding \"ASAP\": What is the required delivery date?",
+          "requirementIds": [
+            "c1d69e26d21f6ea6da1465f9"
+          ]
+        },
+        {
+          "priority": "high",
+          "text": "Regarding \"Add a contact form.\": Is this required at launch, optional, or excluded?",
+          "requirementIds": [
+            "09b42d74e7d10618155d4234"
+          ]
+        },
+        {
+          "priority": "high",
+          "text": "What is included in the scope, and what is out of scope?",
+          "requirementIds": [
+            "0b5c6bf1caf8997a68003933"
+          ]
+        },
+        {
+          "priority": "high",
+          "text": "What must pass before you accept delivery?",
+          "requirementIds": [
+            "f51b8d6fb2fd77d44c9d3211"
+          ]
+        },
+        {
+          "priority": "high",
+          "text": "What budget or spending limit applies?",
+          "requirementIds": [
+            "002be09cf313124254bd10a2"
+          ]
+        },
+        {
+          "priority": "medium",
+          "text": "Who supplies and approves the content?",
+          "requirementIds": [
+            "a9a1b5cd7b52b8960a0316ac"
+          ]
+        }
+      ],
+      "checklist": []
+    },
+    "processing": {
+      "completed": true,
+      "extractedCount": 4,
+      "evidenceCheck": "exact",
+      "offsets": "UTF-16 [start,end)",
+      "humanApproved": false,
+      "semanticAccuracyGuaranteed": false
+    }
+  }
+}
